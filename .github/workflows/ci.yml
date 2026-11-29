@@ -49,7 +49,8 @@ jobs:
       - name: Start it as it runs on a cluster (not root, read-only files) and ask it something
         run: |
           test "$(docker inspect --format '{{.Config.User}}' sample-service:local)" = "65532:65532"
-          docker run --detach --name service --network host --read-only sample-service:local
+          # The extra variable is what Kubernetes gives every pod next to a Service called sample-service.
+          docker run --detach --name service --network host --read-only --env SAMPLE_SERVICE_PORT=tcp://10.96.0.1:8090 sample-service:local
           for attempt in $(seq 1 30); do
             curl --silent --fail http://127.0.0.1:8090/healthz >/dev/null && break
             sleep 1

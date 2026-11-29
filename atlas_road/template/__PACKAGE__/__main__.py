@@ -16,5 +16,7 @@ if __name__ == "__main__":
     if door.this_machine_only:
         log = logging.getLogger("__NAME__")
         log.warning("AEGIS_ISSUER is not set: answering this machine only, with no sign-in")
-    port = int(os.environ.get("__ENV___PORT", "__PORT__"))
+    # The setting is not called __ENV___PORT on purpose.
+    # Kubernetes sets that name itself, to an address, in every pod next to a Service with this name.
+    port = int(os.environ.get("__ENV___LISTEN_PORT", "__PORT__"))
     uvicorn.run(create_app(door=door), host=host, port=port, proxy_headers=False)

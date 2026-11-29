@@ -48,7 +48,7 @@ make run         # the service on port __PORT__
 | `AEGIS_AUDIENCE` | The audience a token must carry | `aegis-api` |
 | `AEGIS_SERVICES` | Client ids that count as services, comma separated | `aegis-agents` |
 | `AEGIS_JWKS_URL` | Where to fetch the signing keys, when that differs from what the issuer says | empty |
-| `__ENV___PORT` | The port | `__PORT__` |
+| `__ENV___LISTEN_PORT` | The port. It is not called `__ENV___PORT`, because Kubernetes sets that name to an address in every pod next to a Service called `__NAME__` | `__PORT__` |
 
 ```bash
 AEGIS_ISSUER=https://keycloak.example/realms/aegis python -m __PACKAGE__
