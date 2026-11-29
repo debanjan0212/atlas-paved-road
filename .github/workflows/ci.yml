@@ -1,0 +1,63 @@
+# Lint and test Atlas, then prove the road: write a new service, run its own checks, build its image and start it.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and tests
+    uses: debanjan0212/aegis-pipelines/.github/workflows/python-ci.yml@ecfdc7449b0ddd1359cda91a57544810aa22d4f9 # v0.1.0
+    with:
+      python-versions: '["3.11","3.13"]'
+
+  road:
+    name: A new service off the road (its own checks, its image, started read-only)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install Atlas
+        run: make install
+      - name: Write a new service, check it against the road, and run its own install, lint and tests
+        run: make sample
+      - name: Build its image
+        run: make -C /tmp/atlas-sample image
+      - name: Scan the image for known vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          scan-type: image
+          image-ref: sample-service:local
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Start it as it runs on a cluster (not root, read-only files) and ask it something
+        run: |
+          test "$(docker inspect --format '{{.Config.User}}' sample-service:local)" = "65532:65532"
+          docker run --detach --name service --network host --read-only sample-service:local
+          for attempt in $(seq 1 30); do
+            curl --silent --fail http://127.0.0.1:8090/healthz >/dev/null && break
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:8090/healthz | jq --exit-status '.status == "ok"'
+          curl --silent --fail http://127.0.0.1:8090/v1/whoami | jq --exit-status '.role == "service"'
+      - name: Show its log (only when a step failed)
+        if: failure()
+        run: docker logs service
+      - name: Build for amd64 and arm64, the way publishing does, without pushing
+        run: docker buildx create --use && docker buildx build --platform linux/amd64,linux/arm64 /tmp/atlas-sample
