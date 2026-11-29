@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-paved-road"
+version = "0.1.0"
+description = "The paved road: start a new Aegis service the standard way, and see where an existing one has left it."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff==0.17.6", "setuptools>=77"]
+
+[project.scripts]
+atlas = "atlas_road.cli:main"
+
+[tool.setuptools]
+packages = ["atlas_road"]
+
+[tool.setuptools.package-data]
+atlas_road = ["template/**/*"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+# The template is checked after it is filled in: the tests lint a new service, with real names in place of the placeholders.
+extend-exclude = ["atlas_road/template"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "BLE"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["atlas_road"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

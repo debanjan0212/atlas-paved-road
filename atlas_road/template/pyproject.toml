@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "__NAME__"
+version = "0.1.0"
+description = "__ABOUT__"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+# aegis-contracts is also needed. It is pinned to a commit in requirements-aegis.txt, because pip cannot checksum a Git commit.
+dependencies = ["fastapi>=0.118,<1", "uvicorn>=0.35,<1", "pydantic>=2.12,<3", "PyJWT[crypto]>=2.10,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff==0.17.6", "setuptools>=77", "httpx2>=2.16,<3"]
+
+[tool.setuptools]
+packages = ["__PACKAGE__"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "BLE"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["__PACKAGE__"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
