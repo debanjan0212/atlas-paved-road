@@ -41,7 +41,11 @@ def test_no_placeholder_is_left_in_any_file(service):
         if path.is_file():
             assert not re.search(r"__[A-Z]+__", path.read_text()), path.name
     assert 'name = "aegis-notifier"' in (service / "pyproject.toml").read_text()
-    assert 'os.environ.get("AEGIS_NOTIFIER_PORT", "8090")' in (service / "aegis_notifier/__main__.py").read_text()
+    main = (service / "aegis_notifier/__main__.py").read_text()
+    assert 'os.environ.get("AEGIS_NOTIFIER_LISTEN_PORT", "8090")' in main
+    assert 'get("AEGIS_NOTIFIER_PORT"' not in main, (
+        "Kubernetes sets that name to an address next to a Service called aegis-notifier"
+    )
     assert "EXPOSE 8090" in (service / "Dockerfile").read_text()
     assert "Sends a message when a run needs a person." in (service / "README.md").read_text()
 

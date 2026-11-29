@@ -17,7 +17,7 @@ test:
 	pytest -q
 
 run:  ## the service on this machine. No sign-in, and it answers this machine only
-	__ENV___PORT=$(PORT) python -m __PACKAGE__
+	__ENV___LISTEN_PORT=$(PORT) python -m __PACKAGE__
 
 image:  ## build the container image (needs Docker)
 	docker build --tag $(IMAGE) .
